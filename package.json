@@ -1,0 +1,24 @@
+{
+  "name": "gitman",
+  "version": "1.0.0",
+  "description": "Upload projects to GitHub easily",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.gitman.app",
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "simple-git": "^3.25.0"
+  }
+}

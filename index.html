@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitMan - Upload Projects to GitHub</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>GitMan</h1>
+          <span class="badge">v1.0.0</span>
+        </div>
+      </div>
+      <div class="header-right" style="display: flex; gap: 14px; align-items: center;">
+        <button class="btn-info" id="btn-info" title="About NovaCore-tools" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; transition: color var(--transition-fast); outline: none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        </button>
+        <div class="header-status">
+          <span class="status-indicator idle" id="global-status-indicator"></span>
+          <span class="status-text" id="global-status-text">Idle</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Left Column: GitHub & Directory -->
+      <section class="column left-col">
+        <!-- Card 1: Connect GitHub -->
+        <div class="card interactive-card" id="github-card">
+          <div class="card-header">
+            <div class="step-num">1</div>
+            <h2>Connect GitHub Account</h2>
+          </div>
+          <div class="card-body">
+            <!-- State 1: Unauthenticated -->
+            <div id="github-auth-container" class="github-auth-section">
+              <p class="helper-text">Link your GitHub account using a Personal Access Token to enable repo creation and code uploads.</p>
+              
+              <div class="auth-helper-box">
+                <p class="helper-text" style="font-size: 0.8rem; margin-bottom: 8px;">Don't have a token? Click below to generate one with the required permissions pre-filled:</p>
+                <a href="https://github.com/settings/tokens/new?scopes=repo,user&description=GitMan%20Desktop%20App" target="_blank" class="btn btn-secondary w-full" style="font-size: 0.85rem; padding: 10px 14px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                  Generate Token on GitHub
+                </a>
+              </div>
+              
+              <div class="divider"></div>
+              
+              <div class="form-group">
+                <label for="gh-token">GitHub Personal Access Token (PAT)</label>
+                <input type="password" id="gh-token" placeholder="Paste ghp_xxxxxxxxxxxx here..." autocomplete="off">
+              </div>
+              
+              <button class="btn btn-primary btn-glow w-full mt-2" id="btn-connect-github">
+                Connect Account
+              </button>
+              
+              <div id="debug-log" style="font-family: var(--font-mono); font-size: 0.72rem; color: #f87171; background: rgba(0,0,0,0.4); border: 1px solid rgba(248,113,113,0.3); border-radius: 6px; padding: 10px; margin-top: 12px; display: none; max-height: 120px; overflow-y: auto; white-space: pre-wrap; line-height: 1.4;"></div>
+            </div>
+
+            <!-- State 2: Authenticated -->
+            <div id="github-profile-container" class="github-profile-section hidden">
+              <div class="profile-card">
+                <img src="" alt="Avatar" class="profile-avatar" id="profile-avatar">
+                <div class="profile-info">
+                  <span class="profile-name" id="profile-name">GitHub User</span>
+                  <span class="profile-username" id="profile-username">@username</span>
+                  <span class="profile-meta" id="profile-meta">0 Public Repos</span>
+                </div>
+                <button class="btn-disconnect" id="btn-disconnect" title="Disconnect Account">
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Select Project Directory -->
+        <div class="card disabled" id="directory-card">
+          <div class="card-header">
+            <div class="step-num">2</div>
+            <h2>Select Project Directory</h2>
+          </div>
+          <div class="card-body">
+            <p class="helper-text mb-2">Select the local folder containing the project you want to upload.</p>
+            <button class="btn btn-primary btn-glow w-full" id="btn-select-folder">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              Choose Folder
+            </button>
+            <div class="folder-path-display hidden" id="folder-display">
+              <div class="path-details">
+                <span class="folder-name" id="selected-folder-name"></span>
+                <span class="folder-path" id="selected-folder-path"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Git & GitHub Configuration Details -->
+      <section class="column right-col">
+        <!-- Card 3: Repository & Upload Settings -->
+        <div class="card disabled" id="upload-details-card">
+          <div class="card-header">
+            <div class="step-num">3</div>
+            <h2>Repository & Upload details</h2>
+          </div>
+          <div class="card-body">
+            <!-- Git Repository status nested here -->
+            <div class="git-status-section">
+              <div class="git-status-alert" id="git-status-msg">
+                Select a folder to examine local Git status.
+              </div>
+
+              <!-- Init repo screen -->
+              <div class="git-init-actions hidden" id="git-init-container">
+                <p class="helper-text" style="margin-bottom: 8px;">This folder is not a Git repository. Initialize it to track changes locally.</p>
+                <button class="btn btn-secondary w-full" id="btn-git-init">
+                  Initialize Git Repository
+                </button>
+              </div>
+
+              <!-- Repo details screen -->
+              <div class="git-details hidden" id="git-details-container">
+                <div class="detail-row">
+                  <span class="label">Local Branch:</span>
+                  <span class="value badge badge-purple" id="git-branch">main</span>
+                </div>
+                <div class="files-summary" style="margin-top: 10px;">
+                  <h3>Changes to Commit</h3>
+                  <div class="files-list" id="git-files-list">
+                    <!-- JS will populate -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider" style="margin: 12px 0;"></div>
+
+            <!-- Target Repository settings -->
+            <div class="form-group">
+              <label>Target Repository</label>
+              <div class="toggle-group">
+                <label class="toggle-option active" id="toggle-opt-create">
+                  <input type="radio" name="repo-action" value="create" checked>
+                  Create New Repo
+                </label>
+                <label class="toggle-option" id="toggle-opt-existing">
+                  <input type="radio" name="repo-action" value="existing">
+                  Use Existing Repo
+                </label>
+              </div>
+            </div>
+
+            <!-- Repo details (input for create) -->
+            <div class="form-group" id="repo-name-container">
+              <label for="repo-name">Repository Name</label>
+              <input type="text" id="repo-name" placeholder="my-awesome-project" autocomplete="off">
+            </div>
+
+            <!-- Repo details (select dropdown for existing, hidden by default) -->
+            <div class="form-group hidden" id="repo-select-container">
+              <label for="repo-select">Select Existing Repository</label>
+              <select id="repo-select" style="background: var(--bg-input); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md); padding: 12px 14px; color: var(--text-main); font-family: var(--font-sans); font-size: 0.95rem; outline: none; width: 100%;">
+                <option value="" disabled selected>Loading repositories...</option>
+              </select>
+            </div>
+
+            <div id="create-only-fields">
+              <div class="form-group">
+                <label for="repo-desc">Description (Optional)</label>
+                <textarea id="repo-desc" rows="2" placeholder="Describe your project..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Repository Visibility</label>
+                <div class="visibility-selector">
+                  <label class="visibility-option active" id="option-public">
+                    <input type="radio" name="repo-visibility" value="public" checked>
+                    <div class="vis-icon">🔓</div>
+                    <div class="vis-text">
+                      <span class="vis-title">Public</span>
+                      <span class="vis-sub">Anyone can see this repository</span>
+                    </div>
+                  </label>
+                  <label class="visibility-option" id="option-private">
+                    <input type="radio" name="repo-visibility" value="private">
+                    <div class="vis-icon">🔒</div>
+                    <div class="vis-text">
+                      <span class="vis-title">Private</span>
+                      <span class="vis-sub">Only you can see this repository</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Commit settings -->
+            <div class="form-group">
+              <label for="commit-msg">Commit Message</label>
+              <input type="text" id="commit-msg" placeholder="Initial commit via GitMan">
+            </div>
+
+            <!-- Submit button -->
+            <button class="btn btn-primary btn-glow w-full mt-4" id="btn-upload" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path><polyline points="16 16 12 12 8 16"></polyline></svg>
+              Upload to GitHub
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Overlay/Progress Modal -->
+    <div class="modal-overlay hidden" id="progress-modal">
+      <div class="modal-content">
+        <h2>Uploading Project</h2>
+        <p class="modal-sub">Pushing your repository to GitHub. Please wait...</p>
+        
+        <div class="progress-steps">
+          <div class="step-item" id="step-repo">
+            <span class="step-bullet"></span>
+            <span class="step-label">Creating repository on GitHub</span>
+          </div>
+          <div class="step-item" id="step-config">
+            <span class="step-bullet"></span>
+            <span class="step-label">Configuring git remote</span>
+          </div>
+          <div class="step-item" id="step-stage">
+            <span class="step-bullet"></span>
+            <span class="step-label">Staging files</span>
+          </div>
+          <div class="step-item" id="step-commit">
+            <span class="step-bullet"></span>
+            <span class="step-label">Creating commit</span>
+          </div>
+          <div class="step-item" id="step-push">
+            <span class="step-bullet"></span>
+            <span class="step-label">Pushing code</span>
+          </div>
+        </div>
+
+        <div class="console-box" id="modal-console">
+          Starting process...
+        </div>
+
+        <div class="modal-actions hidden" id="modal-actions">
+          <a href="#" target="_blank" class="btn btn-primary btn-glow" id="btn-open-github">
+            Open on GitHub
+          </a>
+          <button class="btn btn-secondary" id="btn-close-modal">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- About Modal -->
+    <div class="modal-overlay hidden" id="about-modal">
+      <div class="modal-content" style="max-width: 400px; text-align: center; align-items: center;">
+        <div class="logo-icon" style="width: 50px; height: 50px; border-radius: 12px; margin-bottom: 8px; font-size: 1.5rem; display: flex; align-items: center; justify-content: center;">
+          🚀
+        </div>
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 4px;">NovaCore-tools</h2>
+        <p class="helper-text" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary);">GitMan Project Uploader</p>
+        
+        <div class="divider" style="width: 100%; margin: 12px 0;"></div>
+        
+        <p class="helper-text" style="font-size: 0.95rem; color: #fff; margin-bottom: 6px;">Developed by <strong>ivan</strong></p>
+        <p class="helper-text" style="font-size: 0.85rem; color: var(--text-muted);">
+          Email: <a href="mailto:jj611a@gmail.com" style="color: #c084fc; text-decoration: underline;">jj611a@gmail.com</a>
+        </p>
+        
+        <button class="btn btn-secondary w-full mt-4" id="btn-close-about">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
